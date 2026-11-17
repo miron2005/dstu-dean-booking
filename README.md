@@ -32,9 +32,14 @@
    cd backend
    python3 -m venv .venv
    .venv/bin/pip install -r requirements.txt
-   .venv/bin/python -m app.create_admin admin@example.com пароль
-   .venv/bin/python -m app.seed
    cd ..
+   make run
+   ```
+
+   Дождаться запуска (создаются таблицы) и остановить сервер, затем загрузить данные из `db/dump.sql` и запустить снова:
+
+   ```bash
+   make restore
    make run
    ```
 
@@ -51,7 +56,18 @@
 - приложение: http://localhost:4200
 - API и Swagger: http://127.0.0.1:8000/docs
 
-Тестовые аккаунты (после `app.seed`, пароль `test12345`): `student1@test.ru`, `secretary1@test.ru`, `dean1@test.ru`.
+## Данные и аккаунты
+
+В репозитории лежит дамп базы `db/dump.sql`: факультеты, деканы, секретари, студенты, темы и периоды приёма. Загружается командой `make restore` (заменяет содержимое базы). Обновить дамп после изменений: `make dump`.
+
+Пароль у всех аккаунтов `qweasdzxc`, кроме `dean2@test.ru` и `secretary2@test.ru` (у них `test12345`).
+
+| Роль | Почта |
+|---|---|
+| администратор | `admin123@test.ru` |
+| декан | `murugova@test.ru`, `abakumova@test.ru`, `panfilov@test.ru`, `dean2@test.ru` |
+| секретарь | `dimon@test.ru`, `mentol@test.ru`, `secretary_iivt@test.ru`, `secretary2@test.ru` |
+| студент | `koledin@test.ru`, `vasiliev@test.ru`, `kondratiev@test.ru`, `mardanov@mail.ru`, `test1@test.ru` |
 
 ## Статус
 
