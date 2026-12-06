@@ -6,7 +6,7 @@ import { ApiService } from '../../core/api';
 @Component({
   imports: [RouterLink],
   selector: 'app-home',
-  styleUrl: './home.css',
+  styleUrls: ['./home.css', './home-sections.css'],
   templateUrl: './home.html',
 })
 export class Home {

@@ -22,7 +22,7 @@ type AppointmentFilter = 'all' | 'upcoming' | 'done' | 'cancelled';
   standalone: true,
   imports: [RouterLink, RoleAvatar, CallAlert],
   templateUrl: './my-appointments.html',
-  styleUrl: './my-appointments.css',
+  styleUrls: ['./my-appointments.css', './my-appointments-list.css'],
 })
 export class MyAppointments implements OnInit {
   private api = inject(ApiService);

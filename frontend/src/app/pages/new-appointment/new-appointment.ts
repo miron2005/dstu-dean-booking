@@ -27,7 +27,7 @@ interface CalendarDay {
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, CallAlert],
   templateUrl: './new-appointment.html',
-  styleUrl: './new-appointment.css',
+  styleUrls: ['./new-appointment.css', './new-appointment-calendar.css'],
 })
 export class NewAppointment implements OnInit {
   private api = inject(ApiService);
