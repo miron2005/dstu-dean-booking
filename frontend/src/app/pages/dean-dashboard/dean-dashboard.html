@@ -12,9 +12,9 @@
     <div class="sidebar-title">РАБОЧЕЕ МЕСТО</div>
 
     <nav class="navigation">
-      <a class="nav-item active" href="#top" (click)="scrollTo($event, 'top')">Главная</a>
-      <a class="nav-item" href="#periods" (click)="scrollTo($event, 'periods')">Приёмные периоды</a>
-      <a class="nav-item" href="#queue" (click)="scrollTo($event, 'queue')">Очередь студентов</a>
+      <a class="nav-item" [class.active]="nav.active === 'top'" href="#top" (click)="nav.go($event, 'top')">Главная</a>
+      <a class="nav-item" [class.active]="nav.active === 'periods'" href="#periods" (click)="nav.go($event, 'periods')">Приёмные периоды</a>
+      <a class="nav-item" [class.active]="nav.active === 'queue'" href="#queue" (click)="nav.go($event, 'queue')">Очередь студентов</a>
     </nav>
 
     <div class="sidebar-bottom">

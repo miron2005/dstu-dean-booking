@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import {
@@ -10,6 +10,7 @@ import {
 } from '../../core/api';
 import { errorText } from '../../core/http-error';
 import { RoleAvatar } from '../../shared/role-avatar';
+import { SectionNav } from '../../shared/section-nav';
 import { DeanPeriods } from './dean-periods/dean-periods';
 import { DeanQueue } from './dean-queue/dean-queue';
 
@@ -28,6 +29,8 @@ import { DeanQueue } from './dean-queue/dean-queue';
 export class DeanDashboard implements OnInit {
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
+
+  readonly nav = new SectionNav(['top', 'periods', 'queue']);
 
   user: User | null = null;
 
@@ -183,18 +186,9 @@ export class DeanDashboard implements OnInit {
     return true;
   }
 
-  scrollTo(event: Event, id: string): void {
-    event.preventDefault();
-
-    if (id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    document.getElementById(id)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.nav.update();
   }
 
   logout(): void {

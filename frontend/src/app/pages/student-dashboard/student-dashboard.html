@@ -7,14 +7,20 @@
     </div>
 
     <nav class="navigation">
-      <a routerLink="/student" class="nav-item active">
+      <a
+        href="#top"
+        class="nav-item"
+        [class.active]="nav.active === 'top'"
+        (click)="nav.go($event, 'top')"
+      >
         Главная
       </a>
 
       <a
         href="#appointments"
         class="nav-item"
-        (click)="$event.preventDefault(); scrollToSection('appointments')"
+        [class.active]="nav.active === 'appointments'"
+        (click)="nav.go($event, 'appointments')"
       >
         Мои записи
       </a>
@@ -26,7 +32,8 @@
       <a
         href="#notifications"
         class="nav-item"
-        (click)="$event.preventDefault(); scrollToSection('notifications')"
+        [class.active]="nav.active === 'notifications'"
+        (click)="nav.go($event, 'notifications')"
       >
         Уведомления
       </a>
@@ -34,7 +41,8 @@
       <a
         href="#profile"
         class="nav-item"
-        (click)="$event.preventDefault(); scrollToSection('profile')"
+        [class.active]="nav.active === 'profile'"
+        (click)="nav.go($event, 'profile')"
       >
         Мой профиль
       </a>

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, HostListener, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -10,6 +10,7 @@ import {
 } from '../../core/api';
 import { errorText } from '../../core/http-error';
 import { RoleAvatar } from '../../shared/role-avatar';
+import { SectionNav } from '../../shared/section-nav';
 import { SecretaryPeriodForm } from './secretary-period-form/secretary-period-form';
 import { SecretaryPeriods } from './secretary-periods/secretary-periods';
 import { SecretaryTopics } from './secretary-topics/secretary-topics';
@@ -32,6 +33,8 @@ import { SecretaryTopics } from './secretary-topics/secretary-topics';
   ],
 })
 export class SecretaryDashboard implements OnInit {
+  readonly nav = new SectionNav(['periods', 'topics']);
+
   user: User | null = null;
   periods: ReceptionPeriod[] = [];
   scope: PeriodScope = 'upcoming';
@@ -122,18 +125,9 @@ export class SecretaryDashboard implements OnInit {
     this.loadPeriods();
   }
 
-  scrollTo(event: Event, id: string): void {
-    event.preventDefault();
-
-    if (id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    document.getElementById(id)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.nav.update();
   }
 
   logout(): void {

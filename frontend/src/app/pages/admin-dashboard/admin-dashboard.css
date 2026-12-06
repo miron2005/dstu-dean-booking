@@ -249,3 +249,12 @@
   color: #a0a5ae;
   font-size: 10px;
 }
+
+@media (min-width: 801px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}

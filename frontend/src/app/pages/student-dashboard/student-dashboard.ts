@@ -1,5 +1,6 @@
 import {
   Component,
+  HostListener,
   OnInit,
   inject,
   ChangeDetectorRef,
@@ -18,6 +19,7 @@ import {
 import { formatDate, formatTime, studentStatusLabel } from '../../core/format';
 import { RoleAvatar } from '../../shared/role-avatar';
 import { CallAlert } from '../../shared/call-alert';
+import { SectionNav } from '../../shared/section-nav';
 import { StudentAppointmentList } from './student-appointment-list/student-appointment-list';
 import { StudentNotifications } from './student-notifications/student-notifications';
 import {
@@ -50,6 +52,8 @@ export class StudentDashboard implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  readonly nav = new SectionNav(['top', 'appointments', 'notifications', 'profile']);
 
   user: User | null = null;
   appointments: StudentAppointment[] = [];
@@ -175,14 +179,12 @@ export class StudentDashboard implements OnInit {
 
   openNotifications(): void {
     this.markAllNotificationsAsRead();
-    this.scrollToSection('notifications');
+    this.nav.goTo('notifications');
   }
 
-  scrollToSection(id: string): void {
-    document.getElementById(id)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.nav.update();
   }
 
   logout(): void {
