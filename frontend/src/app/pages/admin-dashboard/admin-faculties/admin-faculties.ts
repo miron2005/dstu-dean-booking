@@ -34,6 +34,16 @@ export class AdminFaculties {
   editingFacultyId: number | null = null;
   name = '';
 
+  get duplicateName(): boolean {
+    const name = this.name.trim().toLowerCase();
+
+    return !!name && this.faculties.some(
+      faculty =>
+        faculty.id !== this.editingFacultyId &&
+        faculty.name.trim().toLowerCase() === name,
+    );
+  }
+
   toggleForm(): void {
     if (this.showForm) {
       this.cancelForm();
@@ -61,6 +71,11 @@ export class AdminFaculties {
 
     if (!name) {
       this.error = 'Укажите название факультета';
+      return;
+    }
+
+    if (this.duplicateName) {
+      this.error = 'Факультет с таким названием уже есть';
       return;
     }
 

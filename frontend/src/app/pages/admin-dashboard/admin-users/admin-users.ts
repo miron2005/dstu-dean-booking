@@ -63,6 +63,12 @@ export class AdminUsers {
     };
   }
 
+  get facultyOptions(): Faculty[] {
+    return this.faculties.filter(
+      faculty => faculty.is_active || faculty.id === this.form.faculty_id,
+    );
+  }
+
   getRoleName(role: string): string {
     return ROLE_NAMES[role] || role;
   }

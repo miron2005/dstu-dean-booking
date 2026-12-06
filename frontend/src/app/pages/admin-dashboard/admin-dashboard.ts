@@ -61,6 +61,10 @@ export class AdminDashboard implements OnInit {
     });
   }
 
+  get activeFacultiesCount(): number {
+    return this.faculties.filter(faculty => faculty.is_active).length;
+  }
+
   get activeUsersCount(): number {
     return this.users.filter(user => user.is_active).length;
   }
@@ -71,7 +75,7 @@ export class AdminDashboard implements OnInit {
 
     this.api.getUsers().subscribe({
       next: users => {
-        this.api.getFaculties().subscribe({
+        this.api.getAllFaculties().subscribe({
           next: faculties => {
             this.faculties = faculties;
             this.users = this.sortUsers(users);

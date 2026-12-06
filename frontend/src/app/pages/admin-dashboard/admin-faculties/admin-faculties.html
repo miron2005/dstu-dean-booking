@@ -22,10 +22,13 @@
       <input
         [(ngModel)]="name"
         placeholder="Например, факультет информационных технологий">
+      <small class="field-warning" *ngIf="duplicateName">
+        Факультет с таким названием уже есть, второй добавить нельзя
+      </small>
     </label>
 
     <div class="form-actions">
-      <button class="primary-button" (click)="saveFaculty()" [disabled]="saving">
+      <button class="primary-button" (click)="saveFaculty()" [disabled]="saving || duplicateName">
         Сохранить
       </button>
       <button class="cancel-button" (click)="cancelForm()">
@@ -40,7 +43,6 @@
     <div class="faculty-card" *ngFor="let faculty of faculties">
       <div class="faculty-info">
         <strong>{{ faculty.name }}</strong>
-        <span>ID: {{ faculty.id }}</span>
         <span class="status" [class.inactive]="!faculty.is_active">
           {{ faculty.is_active ? 'Активен' : 'Отключён' }}
         </span>

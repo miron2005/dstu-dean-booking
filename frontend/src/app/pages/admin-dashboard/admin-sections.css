@@ -140,6 +140,12 @@ button:disabled {
   color: #9299a5;
 }
 
+.field-warning {
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .form-actions {
   display: flex;
   gap: 10px;

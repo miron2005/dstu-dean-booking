@@ -60,7 +60,7 @@
         Факультет
         <select [(ngModel)]="form.faculty_id">
           <option [ngValue]="null">Не выбран</option>
-          <option *ngFor="let faculty of faculties" [ngValue]="faculty.id">
+          <option *ngFor="let faculty of facultyOptions" [ngValue]="faculty.id">
             {{ faculty.name }}
           </option>
         </select>

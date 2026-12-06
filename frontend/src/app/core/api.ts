@@ -100,6 +100,13 @@ export class ApiService {
     );
   }
 
+  getAllFaculties(): Observable<Faculty[]> {
+    return this.http.get<Faculty[]>(
+      `${this.baseUrl}/faculties/all`,
+      { headers: this.getAuthHeaders() },
+    );
+  }
+
   createFaculty(data: FacultyCreate): Observable<Faculty> {
     return this.http.post<Faculty>(
       `${this.baseUrl}/faculties`,
