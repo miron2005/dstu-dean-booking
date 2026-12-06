@@ -13,6 +13,7 @@ import { Observable } from 'rxjs';
 
 import { ApiService, QueueItem, ReceptionPeriod } from '../../../core/api';
 import { errorText } from '../../../core/http-error';
+import { getPeriodPhase } from '../../../core/period-phase';
 import { DeanResult } from '../dean-result/dean-result';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -55,6 +56,24 @@ export class DeanQueue implements OnChanges {
     if (changes['period']) {
       this.selectedAppointment = null;
     }
+  }
+
+  get canCall(): boolean {
+    return !!this.period && getPeriodPhase(this.period) === 'ongoing';
+  }
+
+  get callHint(): string {
+    if (!this.period || this.canCall) {
+      return '';
+    }
+
+    const phase = getPeriodPhase(this.period);
+
+    if (phase === 'upcoming') {
+      return 'Вызывать студентов можно, когда начнётся приём.';
+    }
+
+    return phase === 'cancelled' ? 'Приём отменён.' : 'Приём уже закончился.';
   }
 
   get activeCount(): number {

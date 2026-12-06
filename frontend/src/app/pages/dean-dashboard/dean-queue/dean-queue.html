@@ -4,6 +4,7 @@
       <h2>Очередь студентов</h2>
       <p *ngIf="period">
         Период от {{ period.starts_at | date:'dd.MM.yyyy HH:mm' }}
+        <ng-container *ngIf="callHint"> · {{ callHint }}</ng-container>
       </p>
       <p *ngIf="!period">
         Сначала выберите приёмный период
@@ -23,7 +24,7 @@
       <button
         class="primary-button"
         (click)="callNext()"
-        [disabled]="!period || actionLoading || activeCount === 0"
+        [disabled]="!canCall || actionLoading || activeCount === 0"
       >
         {{ actionLoading ? 'Подождите...' : 'Вызвать следующего' }}
       </button>
@@ -72,7 +73,7 @@
       <button
         class="outline-button"
         *ngIf="appointment.status === 'active'"
-        [disabled]="actionLoading"
+        [disabled]="!canCall || actionLoading"
         (click)="callStudent(appointment)"
       >
         Вызвать
