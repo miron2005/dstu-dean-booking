@@ -80,6 +80,15 @@ class PeriodRepository:
         return session.scalar(query) is not None
 
     @classmethod
+    def has_upcoming(cls, dean_id: int, session: Session):
+        query = select(ReceptionPeriod.id).where(
+            ReceptionPeriod.dean_id == dean_id,
+            ReceptionPeriod.status == "open",
+            ReceptionPeriod.ends_at > datetime.now(timezone.utc),
+        )
+        return session.scalar(query) is not None
+
+    @classmethod
     def add_one(cls, period: ReceptionPeriod, session: Session):
         session.add(period)
         session.commit()
