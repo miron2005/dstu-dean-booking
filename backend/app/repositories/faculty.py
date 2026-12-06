@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Faculty
@@ -6,8 +6,10 @@ from app.models import Faculty
 
 class FacultyRepository:
     @classmethod
-    def get_all(cls, session: Session):
-        query = select(Faculty).where(Faculty.is_active).order_by(Faculty.name)
+    def get_all(cls, session: Session, only_active: bool = True):
+        query = select(Faculty).order_by(Faculty.name)
+        if only_active:
+            query = query.where(Faculty.is_active)
         return session.scalars(query).all()
 
     @classmethod
@@ -15,8 +17,11 @@ class FacultyRepository:
         return session.get(Faculty, faculty_id)
 
     @classmethod
-    def name_exists(cls, name: str, session: Session):
-        return session.scalar(select(Faculty.id).where(Faculty.name == name)) is not None
+    def name_exists(cls, name: str, session: Session, exclude_id: int | None = None):
+        query = select(Faculty.id).where(func.lower(Faculty.name) == name.lower())
+        if exclude_id is not None:
+            query = query.where(Faculty.id != exclude_id)
+        return session.scalar(query) is not None
 
     @classmethod
     def add_one(cls, name: str, session: Session):

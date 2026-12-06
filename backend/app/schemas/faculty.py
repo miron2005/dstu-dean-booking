@@ -1,8 +1,12 @@
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import BaseModel, StringConstraints
+
+FacultyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
 class SFacultyBase(BaseModel):
-    name: str
+    name: FacultyName
 
 
 class SFacultyAdd(SFacultyBase):
@@ -10,7 +14,7 @@ class SFacultyAdd(SFacultyBase):
 
 
 class SFacultyPatch(BaseModel):
-    name: str | None = None
+    name: FacultyName | None = None
     is_active: bool | None = None
 
 
