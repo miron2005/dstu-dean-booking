@@ -80,6 +80,10 @@ def create_period(session, secretary, data):
     return PeriodRepository.add_one(period, session)
 
 
+def is_changed(new_value, old_value):
+    return new_value is not None and new_value != old_value
+
+
 def update_period(session, secretary, period_id, data):
     period = PeriodRepository.get_one(period_id, session, for_update=True)
     if period is None or period.faculty_id != secretary.faculty_id:
@@ -88,10 +92,14 @@ def update_period(session, secretary, period_id, data):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Период отменён")
 
     if PeriodRepository.count_taken(period.id, session) > 0:
-        if data.dean_id or data.starts_at or data.slot_minutes:
+        if (
+            is_changed(data.dean_id, period.dean_id)
+            or is_changed(data.starts_at, period.starts_at)
+            or is_changed(data.slot_minutes, period.slot_minutes)
+        ):
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "После первой записи можно только продлить окончание или сменить аудиторию")
-        if data.ends_at is not None:
-            if data.ends_at <= period.ends_at:
+        if is_changed(data.ends_at, period.ends_at):
+            if data.ends_at < period.ends_at:
                 raise HTTPException(status.HTTP_400_BAD_REQUEST, "Окончание можно только продлить")
             check_overlap(session, period.dean_id, period.starts_at, data.ends_at, period.id)
             period.ends_at = data.ends_at
