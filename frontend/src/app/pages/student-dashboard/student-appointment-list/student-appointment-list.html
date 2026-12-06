@@ -1,0 +1,47 @@
+<section class="content-section" id="appointments">
+
+  <div class="section-heading">
+    <div>
+      <h2>Мои записи</h2>
+      <p>Ваши актуальные записи</p>
+    </div>
+  </div>
+
+  @if (appointments.length > 0) {
+    <div class="appointments-list">
+
+      @for (
+        appointment of appointments;
+        track trackById($index, appointment)
+      ) {
+        <article class="appointment-card">
+
+          <div class="appointment-card-main">
+            <h3>{{ topicTitle(appointment) }}</h3>
+
+            <p>
+              {{ formatDate(appointment.slot_start) }},
+              {{ formatTime(appointment.slot_start) }}
+            </p>
+
+            <p>
+              Декан: {{ appointment.dean_name }},
+              аудитория: {{ appointment.room || 'не указана' }}
+            </p>
+          </div>
+
+          <div class="appointment-card-status" [ngClass]="'s-' + appointment.status">
+            {{ getStatusLabel(appointment.status) }}
+          </div>
+
+        </article>
+      }
+
+    </div>
+  } @else {
+    <div class="empty-state">
+      <p>У вас пока нет актуальных записей.</p>
+    </div>
+  }
+
+</section>

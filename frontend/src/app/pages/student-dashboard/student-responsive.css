@@ -1,0 +1,176 @@
+@media (max-width: 1250px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+  }
+
+  .main-content {
+    padding: 22px;
+  }
+
+  .profile-info {
+    gap: 18px;
+  }
+}
+
+@media (max-width: 650px) {
+  .dashboard {
+    display: block;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .sidebar-logo {
+    padding-bottom: 18px;
+  }
+
+  .navigation {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav-item {
+    padding: 11px;
+    font-size: 12px;
+  }
+
+  .sidebar-bottom {
+    padding-top: 10px;
+  }
+
+  .main-content {
+    padding: 20px 14px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .topbar-left h1 {
+    font-size: 22px;
+  }
+
+  .welcome-section {
+    min-height: 165px;
+    padding: 23px 20px;
+    background-position: center;
+  }
+
+  .welcome-section h2 {
+    font-size: 20px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card {
+    min-height: 100px;
+    padding: 14px;
+  }
+
+  .stat-card strong {
+    font-size: 23px;
+  }
+
+  .content-section {
+    padding: 17px;
+  }
+
+  .profile-card {
+    flex-direction: column;
+  }
+
+  .profile-info {
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+
+  .actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .appointment-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .appointment-card-status {
+    align-self: flex-start;
+  }
+
+  .notification-card {
+    align-items: flex-start;
+  }
+
+  .dashboard-footer {
+    margin-top: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .navigation {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-edit {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+  max-width: 520px;
+}
+
+.profile-edit label {
+  display: grid;
+  gap: 6px;
+}
+
+.profile-edit label span {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.profile-edit input {
+  padding: 12px 14px;
+  border: 1px solid #d7dbe2;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.profile-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-error {
+  margin: 0;
+  color: #b42318;
+}

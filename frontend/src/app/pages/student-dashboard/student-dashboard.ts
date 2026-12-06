@@ -1,4 +1,3 @@
-
 import {
   Component,
   OnInit,
@@ -7,59 +6,71 @@ import {
 } from '@angular/core';
 
 import { NgClass } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
 
 import {
   ApiService,
   User,
   AppealTopic,
-  ReceptionPeriod,
   StudentAppointment,
   StudentNotification,
 } from '../../core/api';
+import { formatDate, formatTime, studentStatusLabel } from '../../core/format';
 import { RoleAvatar } from '../../shared/role-avatar';
 import { CallAlert } from '../../shared/call-alert';
+import { StudentAppointmentList } from './student-appointment-list/student-appointment-list';
+import { StudentNotifications } from './student-notifications/student-notifications';
+import {
+  getReadNotificationIds,
+  saveReadNotificationIds,
+} from './student-notifications/notification-reads';
+import { StudentProfile } from './student-profile/student-profile';
 
 @Component({
   selector: 'app-student-dashboard',
   standalone: true,
-  imports: [RouterLink, FormsModule, NgClass, RoleAvatar, CallAlert],
+  imports: [
+    RouterLink,
+    NgClass,
+    RoleAvatar,
+    CallAlert,
+    StudentAppointmentList,
+    StudentNotifications,
+    StudentProfile,
+  ],
   templateUrl: './student-dashboard.html',
-  styleUrl: './student-dashboard.css',
+  styleUrls: [
+    './student-dashboard.css',
+    './student-sections.css',
+    './student-profile.css',
+    './student-responsive.css',
+  ],
 })
 export class StudentDashboard implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  private readonly readNotificationsKey = 'read_student_notifications';
-
   user: User | null = null;
   appointments: StudentAppointment[] = [];
   notifications: StudentNotification[] = [];
-  periods: ReceptionPeriod[] = [];
   topics: AppealTopic[] = [];
-
-  editingProfile = false;
-  profileName = '';
-  profileGroup = '';
-  profileSaving = false;
-  profileError = '';
 
   loading = true;
   errorMessage = '';
 
-  ngOnInit(): void {
+  readonly formatDate = formatDate;
+  readonly formatTime = formatTime;
+  readonly getStatusLabel = studentStatusLabel;
 
+  ngOnInit(): void {
     if (!this.api.getToken()) {
       this.router.navigate(['/login']);
       return;
     }
 
     this.api.getMe().subscribe({
-      next: (user) => {
-
+      next: user => {
         this.user = user;
         this.loading = false;
         this.cdr.detectChanges();
@@ -67,13 +78,9 @@ export class StudentDashboard implements OnInit {
         if (user.faculty_id != null) {
           this.loadTopics(user.faculty_id);
         }
-
       },
-      error: (error) => {
-        console.error('Ошибка загрузки пользователя:', error);
-
+      error: error => {
         this.loading = false;
-        this.cdr.detectChanges();
 
         if (error.status === 401) {
           this.api.logout();
@@ -88,52 +95,35 @@ export class StudentDashboard implements OnInit {
 
     this.loadAppointments();
     this.loadNotifications();
-
-    this.api.getPeriods().subscribe({
-      next: (periods) => {
-
-        this.periods = periods;
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        console.error('Ошибка загрузки периодов:', error);
-      },
-    });
   }
 
   loadAppointments(): void {
     this.api.getMyAppointments().subscribe({
-      next: (appointments) => {
+      next: appointments => {
         this.appointments = appointments;
         this.cdr.detectChanges();
       },
-      error: (error) => {
-        console.error('Ошибка загрузки записей:', error);
-      },
+      error: error => console.error('Ошибка загрузки записей:', error),
     });
   }
 
   loadNotifications(): void {
     this.api.getNotifications().subscribe({
-      next: (notifications) => {
-        const readIds = this.getReadNotificationIds();
+      next: notifications => {
+        const readIds = getReadNotificationIds();
 
-        this.notifications = notifications.map((notification) => {
-          if (readIds.includes(notification.id)) {
-            return {
-              ...notification,
-              read_at: notification.read_at || new Date().toISOString(),
-            };
-          }
-
-          return notification;
-        });
+        this.notifications = notifications.map(notification =>
+          readIds.includes(notification.id)
+            ? {
+                ...notification,
+                read_at: notification.read_at || new Date().toISOString(),
+              }
+            : notification,
+        );
 
         this.cdr.detectChanges();
       },
-      error: (error) => {
-        console.error('Ошибка загрузки уведомлений:', error);
-      },
+      error: error => console.error('Ошибка загрузки уведомлений:', error),
     });
   }
 
@@ -144,43 +134,12 @@ export class StudentDashboard implements OnInit {
 
   private loadTopics(facultyId: number): void {
     this.api.getTopics(facultyId).subscribe({
-      next: (topics) => {
+      next: topics => {
         this.topics = topics;
         this.cdr.detectChanges();
       },
-      error: (error) => {
-        console.error('Ошибка загрузки тем:', error);
-      },
+      error: error => console.error('Ошибка загрузки тем:', error),
     });
-  }
-
-  private getReadNotificationIds(): number[] {
-    const saved = localStorage.getItem(this.readNotificationsKey);
-
-    if (!saved) {
-      return [];
-    }
-
-    try {
-      const parsed: unknown = JSON.parse(saved);
-
-      if (!Array.isArray(parsed)) {
-        return [];
-      }
-
-      return parsed.filter(
-        (id): id is number => typeof id === 'number',
-      );
-    } catch {
-      return [];
-    }
-  }
-
-  private saveReadNotificationIds(ids: number[]): void {
-    localStorage.setItem(
-      this.readNotificationsKey,
-      JSON.stringify(ids),
-    );
   }
 
   markNotificationAsRead(notification: StudentNotification): void {
@@ -188,22 +147,20 @@ export class StudentDashboard implements OnInit {
       return;
     }
 
-    const readIds = this.getReadNotificationIds();
+    const readIds = getReadNotificationIds();
 
     if (!readIds.includes(notification.id)) {
       readIds.push(notification.id);
-      this.saveReadNotificationIds(readIds);
+      saveReadNotificationIds(readIds);
     }
 
     notification.read_at = new Date().toISOString();
-
-    this.cdr.detectChanges();
   }
 
   markAllNotificationsAsRead(): void {
-    const readIds = this.getReadNotificationIds();
+    const readIds = getReadNotificationIds();
 
-    this.notifications.forEach((notification) => {
+    this.notifications.forEach(notification => {
       if (notification.read_at === null) {
         notification.read_at = new Date().toISOString();
       }
@@ -213,32 +170,16 @@ export class StudentDashboard implements OnInit {
       }
     });
 
-    this.saveReadNotificationIds(readIds);
-
-    this.cdr.detectChanges();
+    saveReadNotificationIds(readIds);
   }
 
   openNotifications(): void {
     this.markAllNotificationsAsRead();
-    this.scrollToNotifications();
+    this.scrollToSection('notifications');
   }
 
-  scrollToNotifications(): void {
-    document.getElementById('notifications')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-  }
-
-  scrollToAppointments(): void {
-    document.getElementById('appointments')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-  }
-
-  scrollToProfile(): void {
-    document.getElementById('profile')?.scrollIntoView({
+  scrollToSection(id: string): void {
+    document.getElementById(id)?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
     });
@@ -249,25 +190,20 @@ export class StudentDashboard implements OnInit {
     this.router.navigate(['/login']);
   }
 
-  trackById(_index: number, item: { id: number }): number {
-    return item.id;
-  }
-
   get totalAppointments(): number {
     return this.appointments.length;
   }
 
   get visibleAppointments(): StudentAppointment[] {
     return this.appointments.filter(
-      (appointment) =>
-        appointment.status === 'active' ||
-        appointment.status === 'called',
+      appointment =>
+        appointment.status === 'active' || appointment.status === 'called',
     );
   }
 
   get upcomingAppointments(): StudentAppointment[] {
     return this.appointments.filter(
-      (appointment) =>
+      appointment =>
         appointment.status === 'called' ||
         (appointment.status === 'active' &&
           this.getStartTime(appointment) > Date.now()),
@@ -276,21 +212,20 @@ export class StudentDashboard implements OnInit {
 
   get completedAppointments(): StudentAppointment[] {
     return this.appointments.filter(
-      (appointment) =>
-        appointment.status === 'accepted' ||
-        appointment.status === 'no_show',
+      appointment =>
+        appointment.status === 'accepted' || appointment.status === 'no_show',
     );
   }
 
   get unreadNotifications(): number {
     return this.notifications.filter(
-      (notification) => notification.read_at === null,
+      notification => notification.read_at === null,
     ).length;
   }
 
   get nextAppointment(): StudentAppointment | null {
     const called = this.upcomingAppointments.find(
-      (appointment) => appointment.status === 'called',
+      appointment => appointment.status === 'called',
     );
 
     if (called) {
@@ -316,111 +251,12 @@ export class StudentDashboard implements OnInit {
     }
 
     return (
-      this.topics.find((topic) => topic.id === appointment.topic_id)?.title ??
+      this.topics.find(topic => topic.id === appointment.topic_id)?.title ??
       'Тема обращения'
     );
   }
 
-  startProfileEdit(): void {
-    this.profileName = this.user?.full_name ?? '';
-    this.profileGroup = this.user?.group_name ?? '';
-    this.profileError = '';
-    this.editingProfile = true;
-  }
-
-  cancelProfileEdit(): void {
-    this.editingProfile = false;
-    this.profileError = '';
-  }
-
-  saveProfile(): void {
-    const fullName = this.profileName.trim();
-    const groupName = this.profileGroup.trim();
-
-    if (!fullName || !groupName) {
-      this.profileError = 'Укажите ФИО и группу.';
-      return;
-    }
-
-    this.profileSaving = true;
-    this.profileError = '';
-
-    this.api.updateMe({ full_name: fullName, group_name: groupName }).subscribe({
-      next: (user) => {
-        this.user = user;
-        this.editingProfile = false;
-        this.profileSaving = false;
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        this.profileError =
-          typeof error.error?.detail === 'string'
-            ? error.error.detail
-            : 'Не удалось сохранить профиль.';
-        this.profileSaving = false;
-        this.cdr.detectChanges();
-      },
-    });
-  }
-
-  getPeriod(periodId: number): ReceptionPeriod | undefined {
-    return this.periods.find((period) => period.id === periodId);
-  }
-
   get studentName(): string {
     return this.user?.full_name || 'Студент';
-  }
-
-  get initials(): string {
-    const parts = this.studentName.trim().split(/\s+/);
-
-    return parts
-      .slice(0, 2)
-      .map((part) => part.charAt(0))
-      .join('')
-      .toUpperCase();
-  }
-
-  formatDate(value: string | null | undefined): string {
-    if (!value) return 'Дата не указана';
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return 'Дата не указана';
-
-    return new Intl.DateTimeFormat('ru-RU', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(date);
-  }
-
-  formatTime(value: string | null | undefined): string {
-    if (!value) return '';
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return '';
-
-    return new Intl.DateTimeFormat('ru-RU', {
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
-  }
-
-  getStatusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      active: 'Ожидает приёма',
-      called: 'Вызван',
-      pending: 'Ожидает подтверждения',
-      confirmed: 'Подтверждена',
-      accepted: 'Приём состоялся',
-      completed: 'Завершена',
-      cancelled: 'Отменена',
-      canceled: 'Отменена',
-      no_show: 'Не явился',
-    };
-
-    return labels[status] ?? status;
   }
 }

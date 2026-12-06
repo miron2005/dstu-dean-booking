@@ -14,7 +14,7 @@
       <a
         href="#appointments"
         class="nav-item"
-        (click)="$event.preventDefault(); scrollToAppointments()"
+        (click)="$event.preventDefault(); scrollToSection('appointments')"
       >
         Мои записи
       </a>
@@ -26,7 +26,7 @@
       <a
         href="#notifications"
         class="nav-item"
-        (click)="$event.preventDefault(); scrollToNotifications()"
+        (click)="$event.preventDefault(); scrollToSection('notifications')"
       >
         Уведомления
       </a>
@@ -34,7 +34,7 @@
       <a
         href="#profile"
         class="nav-item"
-        (click)="$event.preventDefault(); scrollToProfile()"
+        (click)="$event.preventDefault(); scrollToSection('profile')"
       >
         Мой профиль
       </a>
@@ -213,213 +213,17 @@
 
         </section>
 
-        <section class="content-section" id="appointments">
+        <app-student-appointment-list
+          [appointments]="visibleAppointments"
+          [topics]="topics" />
 
-          <div class="section-heading">
-            <div>
-              <h2>Мои записи</h2>
-              <p>Ваши актуальные записи</p>
-            </div>
-          </div>
+        <app-student-notifications
+          [notifications]="notifications"
+          (read)="markNotificationAsRead($event)" />
 
-          @if (visibleAppointments.length > 0) {
-            <div class="appointments-list">
-
-              @for (
-                appointment of visibleAppointments;
-                track trackById($index, appointment)
-              ) {
-                <article class="appointment-card">
-
-                  <div class="appointment-card-main">
-                    <h3>{{ getTopicTitle(appointment) }}</h3>
-
-                    <p>
-                      {{ formatDate(appointment.slot_start) }},
-                      {{ formatTime(appointment.slot_start) }}
-                    </p>
-
-                    <p>
-                      Декан: {{ appointment.dean_name }},
-                      аудитория: {{ appointment.room || 'не указана' }}
-                    </p>
-                  </div>
-
-                  <div class="appointment-card-status" [ngClass]="'s-' + appointment.status">
-                    {{ getStatusLabel(appointment.status) }}
-                  </div>
-
-                </article>
-              }
-
-            </div>
-          } @else {
-            <div class="empty-state">
-              <p>У вас пока нет актуальных записей.</p>
-            </div>
-          }
-
-        </section>
-
-        <section class="content-section" id="notifications">
-
-          <div class="section-heading">
-            <div>
-              <h2>Уведомления</h2>
-              <p>Последние сообщения и обновления</p>
-            </div>
-          </div>
-
-          @if (notifications.length > 0) {
-            <div class="notifications-list">
-
-              @for (
-                notification of notifications;
-                track trackById($index, notification)
-              ) {
-                <article
-                  class="notification-card"
-                  [class.notification-read]="notification.read_at !== null"
-                  (click)="markNotificationAsRead(notification)"
-                >
-
-                  <div class="notification-card-content">
-                    <p>{{ notification.message }}</p>
-
-                    @if (notification.created_at) {
-                      <small>
-                        {{ formatDate(notification.created_at) }}
-                        {{ formatTime(notification.created_at) }}
-                      </small>
-                    }
-                  </div>
-
-                  @if (notification.read_at === null) {
-                    <span class="notification-status">
-                      Новое
-                    </span>
-                  }
-
-                </article>
-              }
-
-            </div>
-          } @else {
-            <div class="empty-state">
-              <p>У вас пока нет уведомлений.</p>
-            </div>
-          }
-
-        </section>
-
-        <section class="content-section" id="profile">
-
-          <div class="section-heading">
-            <div>
-              <h2>Мой профиль</h2>
-              <p>Информация о вашей учётной записи</p>
-            </div>
-          </div>
-
-          <div class="profile-card">
-
-            <div class="profile-avatar">
-              <app-role-avatar role="student" />
-            </div>
-
-            <div class="profile-info">
-              <div class="profile-field">
-                <span>ФИО</span>
-                <strong>{{ studentName }}</strong>
-              </div>
-
-              <div class="profile-field">
-                <span>Электронная почта</span>
-                <strong>{{ user?.email || 'Не указана' }}</strong>
-              </div>
-
-              <div class="profile-field">
-                <span>Факультет</span>
-                <strong>{{ user?.faculty_name || 'Не указан' }}</strong>
-              </div>
-
-              <div class="profile-field">
-                <span>Группа</span>
-                <strong>{{ user?.group_name || 'Не указана' }}</strong>
-              </div>
-
-              <div class="profile-field">
-                <span>Декан</span>
-                <strong>{{ user?.dean_name || 'Не назначен' }}</strong>
-              </div>
-
-              <div class="profile-field">
-                <span>Статус аккаунта</span>
-                <strong>
-                  {{ user?.is_active ? 'Активен' : 'Неактивен' }}
-                </strong>
-              </div>
-            </div>
-
-          </div>
-
-          @if (!editingProfile) {
-            <button
-              type="button"
-              class="primary-button"
-              (click)="startProfileEdit()"
-            >
-              Изменить ФИО и группу
-            </button>
-          } @else {
-            <form class="profile-edit" (ngSubmit)="saveProfile()">
-              <label>
-                <span>ФИО</span>
-                <input
-                  type="text"
-                  name="profileName"
-                  [(ngModel)]="profileName"
-                  maxlength="200"
-                  required
-                >
-              </label>
-
-              <label>
-                <span>Группа</span>
-                <input
-                  type="text"
-                  name="profileGroup"
-                  [(ngModel)]="profileGroup"
-                  maxlength="50"
-                  required
-                >
-              </label>
-
-              @if (profileError) {
-                <p class="profile-error">{{ profileError }}</p>
-              }
-
-              <div class="profile-edit-actions">
-                <button
-                  type="submit"
-                  class="primary-button"
-                  [disabled]="profileSaving"
-                >
-                  {{ profileSaving ? 'Сохранение...' : 'Сохранить' }}
-                </button>
-
-                <button
-                  type="button"
-                  class="text-link"
-                  (click)="cancelProfileEdit()"
-                >
-                  Отмена
-                </button>
-              </div>
-            </form>
-          }
-
-        </section>
+        <app-student-profile
+          [user]="user"
+          (userChange)="user = $event" />
 
       }
 

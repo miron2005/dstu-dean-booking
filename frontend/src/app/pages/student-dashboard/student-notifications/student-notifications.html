@@ -1,0 +1,50 @@
+<section class="content-section" id="notifications">
+
+  <div class="section-heading">
+    <div>
+      <h2>Уведомления</h2>
+      <p>Последние сообщения и обновления</p>
+    </div>
+  </div>
+
+  @if (notifications.length > 0) {
+    <div class="notifications-list">
+
+      @for (
+        notification of notifications;
+        track trackById($index, notification)
+      ) {
+        <article
+          class="notification-card"
+          [class.notification-read]="notification.read_at !== null"
+          (click)="read.emit(notification)"
+        >
+
+          <div class="notification-card-content">
+            <p>{{ notification.message }}</p>
+
+            @if (notification.created_at) {
+              <small>
+                {{ formatDate(notification.created_at) }}
+                {{ formatTime(notification.created_at) }}
+              </small>
+            }
+          </div>
+
+          @if (notification.read_at === null) {
+            <span class="notification-status">
+              Новое
+            </span>
+          }
+
+        </article>
+      }
+
+    </div>
+  } @else {
+    <div class="empty-state">
+      <p>У вас пока нет уведомлений.</p>
+    </div>
+  }
+
+</section>
