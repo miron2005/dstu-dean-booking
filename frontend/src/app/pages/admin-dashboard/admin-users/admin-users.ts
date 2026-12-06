@@ -63,6 +63,28 @@ export class AdminUsers {
     };
   }
 
+  get editingSelf(): boolean {
+    return this.editingUserId !== null && this.editingUserId === this.currentUserId;
+  }
+
+  get existingDean(): User | null {
+    if (this.form.role !== 'dean' || this.form.faculty_id === null) {
+      return null;
+    }
+
+    return this.users.find(
+      user =>
+        user.role === 'dean' &&
+        user.is_active &&
+        user.faculty_id === this.form.faculty_id &&
+        user.id !== this.editingUserId,
+    ) ?? null;
+  }
+
+  isSelf(user: User): boolean {
+    return user.id === this.currentUserId;
+  }
+
   get facultyOptions(): Faculty[] {
     return this.faculties.filter(
       faculty => faculty.is_active || faculty.id === this.form.faculty_id,
@@ -131,6 +153,11 @@ export class AdminUsers {
       return;
     }
 
+    if (this.existingDean) {
+      this.error = `На факультете уже есть декан: ${this.existingDean.full_name}`;
+      return;
+    }
+
     this.error = '';
     this.saving = true;
 
@@ -175,6 +202,10 @@ export class AdminUsers {
   }
 
   toggleUserStatus(user: User): void {
+    if (this.isSelf(user)) {
+      return;
+    }
+
     const action = user.is_active ? 'отключить' : 'включить';
 
     if (!confirm(

@@ -48,12 +48,15 @@
 
       <label>
         Роль
-        <select [(ngModel)]="form.role">
+        <select [(ngModel)]="form.role" [disabled]="editingSelf">
           <option value="student">Студент</option>
           <option value="secretary">Секретарь</option>
           <option value="dean">Декан</option>
           <option value="admin">Администратор</option>
         </select>
+        <small class="field-hint" *ngIf="editingSelf">
+          Свою роль изменить нельзя, иначе вы потеряете доступ к админке
+        </small>
       </label>
 
       <label>
@@ -64,11 +67,15 @@
             {{ faculty.name }}
           </option>
         </select>
+        <small class="field-warning" *ngIf="existingDean">
+          На факультете уже есть декан: {{ existingDean.full_name }}.
+          Сначала смените ему роль или отключите его
+        </small>
       </label>
     </div>
 
     <div class="form-actions">
-      <button class="primary-button" (click)="saveUser()" [disabled]="saving">
+      <button class="primary-button" (click)="saveUser()" [disabled]="saving || !!existingDean">
         Сохранить
       </button>
       <button class="cancel-button" (click)="cancelForm()">
@@ -83,7 +90,6 @@
     <table>
       <thead>
         <tr>
-          <th>ID</th>
           <th>Пользователь</th>
           <th>Роль</th>
           <th>Факультет</th>
@@ -94,9 +100,8 @@
 
       <tbody>
         <tr *ngFor="let user of users">
-          <td>#{{ user.id }}</td>
           <td>
-            <strong>{{ user.full_name }}</strong>
+            <strong>{{ user.full_name }}{{ isSelf(user) ? ' (вы)' : '' }}</strong>
             <small>{{ user.email }}</small>
           </td>
           <td>{{ getRoleName(user.role) }}</td>
@@ -112,6 +117,7 @@
                 Изменить
               </button>
               <button
+                *ngIf="!isSelf(user)"
                 class="danger-button"
                 (click)="toggleUserStatus(user)">
                 {{ user.is_active ? 'Отключить' : 'Включить' }}
@@ -127,7 +133,7 @@
         </tr>
 
         <tr *ngIf="users.length === 0">
-          <td colspan="6" class="empty-cell">Пользователей пока нет</td>
+          <td colspan="5" class="empty-cell">Пользователей пока нет</td>
         </tr>
       </tbody>
     </table>

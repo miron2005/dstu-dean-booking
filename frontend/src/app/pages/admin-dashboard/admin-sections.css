@@ -140,6 +140,12 @@ button:disabled {
   color: #9299a5;
 }
 
+.field-hint {
+  color: #7b828e;
+  font-size: 12px;
+  font-weight: 500;
+}
+
 .field-warning {
   color: #b42318;
   font-size: 12px;
