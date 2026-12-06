@@ -61,10 +61,6 @@
       </div>
     </section>
 
-    <div class="message success-message" *ngIf="success">
-      {{ success }}
-    </div>
-
     <div class="message error-message" *ngIf="error">
       {{ error }}
     </div>
@@ -95,193 +91,19 @@
       </div>
     </div>
 
-    <section class="section" *ngIf="activeTab === 'users'">
-      <div class="section-heading">
-        <div>
-          <h2>Пользователи</h2>
-          <p>Управление учётными записями системы</p>
-        </div>
+    <app-admin-users
+      *ngIf="activeTab === 'users'"
+      [users]="users"
+      [faculties]="faculties"
+      [currentUserId]="currentUserId"
+      [loading]="loading"
+      (changed)="loadData()" />
 
-        <button class="primary-button" (click)="showUserForm = !showUserForm">
-          {{ showUserForm ? 'Закрыть форму' : '+ Добавить пользователя' }}
-        </button>
-      </div>
-
-      <div class="form-card" *ngIf="showUserForm">
-        <h3>{{ editingUserId ? 'Редактирование пользователя' : 'Новый пользователь' }}</h3>
-
-        <div class="form-grid">
-          <label>
-            ФИО
-            <input
-              [(ngModel)]="userForm.full_name"
-              placeholder="Иванов Иван Иванович">
-          </label>
-
-          <label>
-            Электронная почта
-            <input
-              [(ngModel)]="userForm.email"
-              type="email"
-              placeholder="user@example.com"
-              [disabled]="!!editingUserId">
-          </label>
-
-          <label *ngIf="!editingUserId">
-            Пароль
-            <input
-              [(ngModel)]="userForm.password"
-              type="password"
-              placeholder="Пароль пользователя">
-          </label>
-
-          <label>
-            Роль
-            <select [(ngModel)]="userForm.role">
-              <option value="student">Студент</option>
-              <option value="secretary">Секретарь</option>
-              <option value="dean">Декан</option>
-              <option value="admin">Администратор</option>
-            </select>
-          </label>
-
-          <label>
-            Факультет
-            <select [(ngModel)]="userForm.faculty_id">
-              <option [ngValue]="null">Не выбран</option>
-              <option *ngFor="let faculty of faculties" [ngValue]="faculty.id">
-                {{ faculty.name }}
-              </option>
-            </select>
-          </label>
-        </div>
-
-        <div class="form-actions">
-          <button class="primary-button" (click)="saveUser()">
-            Сохранить
-          </button>
-          <button class="cancel-button" (click)="cancelUserForm()">
-            Отмена
-          </button>
-        </div>
-      </div>
-
-      <div class="loading" *ngIf="loading">Загрузка данных...</div>
-
-      <div class="table-wrapper" *ngIf="!loading">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Пользователь</th>
-              <th>Роль</th>
-              <th>Факультет</th>
-              <th>Статус</th>
-              <th>Действия</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr *ngFor="let user of users">
-              <td>#{{ user.id }}</td>
-              <td>
-                <strong>{{ user.full_name }}</strong>
-                <small>{{ user.email }}</small>
-              </td>
-              <td>{{ getRoleName(user.role) }}</td>
-              <td>{{ getFacultyName(user.faculty_id) }}</td>
-              <td>
-                <span class="status" [class.inactive]="!user.is_active">
-                  {{ user.is_active ? 'Активен' : 'Отключён' }}
-                </span>
-              </td>
-              <td>
-                <div class="table-actions">
-                  <button class="outline-button" (click)="editUser(user)">
-                    Изменить
-                  </button>
-                  <button
-                    class="danger-button"
-                    (click)="toggleUserStatus(user)">
-                    {{ user.is_active ? 'Отключить' : 'Включить' }}
-                  </button>
-                  <button
-                    *ngIf="canDeleteUser(user)"
-                    class="danger-button"
-                    (click)="deleteUser(user)">
-                    Удалить
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr *ngIf="users.length === 0">
-              <td colspan="6" class="empty-cell">Пользователей пока нет</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="section" *ngIf="activeTab === 'faculties'">
-      <div class="section-heading">
-        <div>
-          <h2>Факультеты</h2>
-          <p>Управление факультетами университета</p>
-        </div>
-
-        <button class="primary-button" (click)="showFacultyForm = !showFacultyForm">
-          {{ showFacultyForm ? 'Закрыть форму' : '+ Добавить факультет' }}
-        </button>
-      </div>
-
-      <div class="form-card" *ngIf="showFacultyForm">
-        <h3>{{ editingFacultyId ? 'Изменение факультета' : 'Новый факультет' }}</h3>
-
-        <label>
-          Название факультета
-          <input
-            [(ngModel)]="facultyForm.name"
-            placeholder="Например, факультет информационных технологий">
-        </label>
-
-        <div class="form-actions">
-          <button class="primary-button" (click)="saveFaculty()">
-            Сохранить
-          </button>
-          <button class="cancel-button" (click)="cancelFacultyForm()">
-            Отмена
-          </button>
-        </div>
-      </div>
-
-      <div class="loading" *ngIf="loading">Загрузка данных...</div>
-
-      <div class="faculty-grid" *ngIf="!loading">
-        <div class="faculty-card" *ngFor="let faculty of faculties">
-          <div class="faculty-info">
-            <strong>{{ faculty.name }}</strong>
-            <span>ID: {{ faculty.id }}</span>
-            <span class="status" [class.inactive]="!faculty.is_active">
-              {{ faculty.is_active ? 'Активен' : 'Отключён' }}
-            </span>
-          </div>
-
-          <button class="outline-button" (click)="editFaculty(faculty)">
-            Изменить
-          </button>
-
-          <button class="danger-button" (click)="toggleFacultyStatus(faculty)">
-            {{ faculty.is_active ? 'Отключить' : 'Включить' }}
-          </button>
-        </div>
-
-        <div class="empty-state" *ngIf="faculties.length === 0">
-          <h3>Факультетов пока нет</h3>
-          <p>Добавьте первый факультет, чтобы начать работу.</p>
-        </div>
-      </div>
-    </section>
+    <app-admin-faculties
+      *ngIf="activeTab === 'faculties'"
+      [faculties]="faculties"
+      [loading]="loading"
+      (changed)="loadData()" />
 
     <footer class="footer">
       <span>Система записи на приём в деканат</span>

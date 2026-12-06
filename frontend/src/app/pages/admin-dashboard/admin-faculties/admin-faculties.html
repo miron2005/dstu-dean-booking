@@ -1,0 +1,63 @@
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <h2>Факультеты</h2>
+      <p>Управление факультетами университета</p>
+    </div>
+
+    <button class="primary-button" (click)="toggleForm()">
+      {{ showForm ? 'Закрыть форму' : '+ Добавить факультет' }}
+    </button>
+  </div>
+
+  <div class="message error-message" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <div class="form-card" *ngIf="showForm">
+    <h3>{{ editingFacultyId ? 'Изменение факультета' : 'Новый факультет' }}</h3>
+
+    <label>
+      Название факультета
+      <input
+        [(ngModel)]="name"
+        placeholder="Например, факультет информационных технологий">
+    </label>
+
+    <div class="form-actions">
+      <button class="primary-button" (click)="saveFaculty()" [disabled]="saving">
+        Сохранить
+      </button>
+      <button class="cancel-button" (click)="cancelForm()">
+        Отмена
+      </button>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">Загрузка данных...</div>
+
+  <div class="faculty-grid" *ngIf="!loading">
+    <div class="faculty-card" *ngFor="let faculty of faculties">
+      <div class="faculty-info">
+        <strong>{{ faculty.name }}</strong>
+        <span>ID: {{ faculty.id }}</span>
+        <span class="status" [class.inactive]="!faculty.is_active">
+          {{ faculty.is_active ? 'Активен' : 'Отключён' }}
+        </span>
+      </div>
+
+      <button class="outline-button" (click)="editFaculty(faculty)">
+        Изменить
+      </button>
+
+      <button class="danger-button" (click)="toggleFacultyStatus(faculty)">
+        {{ faculty.is_active ? 'Отключить' : 'Включить' }}
+      </button>
+    </div>
+
+    <div class="empty-state" *ngIf="faculties.length === 0">
+      <h3>Факультетов пока нет</h3>
+      <p>Добавьте первый факультет, чтобы начать работу.</p>
+    </div>
+  </div>
+</section>
