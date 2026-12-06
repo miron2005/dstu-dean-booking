@@ -27,7 +27,7 @@ ALTER TABLE IF EXISTS ONLY public.appointments DROP CONSTRAINT IF EXISTS appoint
 ALTER TABLE IF EXISTS ONLY public.appointments DROP CONSTRAINT IF EXISTS appointments_period_id_fkey;
 ALTER TABLE IF EXISTS ONLY public.appeal_topics DROP CONSTRAINT IF EXISTS appeal_topics_faculty_id_fkey;
 DROP INDEX IF EXISTS public.uq_appointment_slot;
-DROP INDEX IF EXISTS public.uq_appointment_active_student;
+DROP INDEX IF EXISTS public.uq_appointment_student_topic;
 ALTER TABLE IF EXISTS ONLY public.users DROP CONSTRAINT IF EXISTS users_pkey;
 ALTER TABLE IF EXISTS ONLY public.users DROP CONSTRAINT IF EXISTS users_email_key;
 ALTER TABLE IF EXISTS ONLY public.appointments DROP CONSTRAINT IF EXISTS uq_appointment_number;
@@ -528,10 +528,10 @@ ALTER TABLE ONLY public.users
 
 
 --
--- Name: uq_appointment_active_student; Type: INDEX; Schema: public; Owner: -
+-- Name: uq_appointment_student_topic; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE UNIQUE INDEX uq_appointment_active_student ON public.appointments USING btree (period_id, student_id) WHERE ((status)::text <> 'cancelled'::text);
+CREATE UNIQUE INDEX uq_appointment_student_topic ON public.appointments USING btree (period_id, student_id, COALESCE(topic_id, (0)::bigint)) WHERE ((status)::text <> 'cancelled'::text);
 
 
 --

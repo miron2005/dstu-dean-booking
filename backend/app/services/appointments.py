@@ -30,8 +30,11 @@ def create_appointment(session, student, data):
         if topic is None or topic.faculty_id != period.faculty_id or not topic.is_active:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Тема не найдена")
 
-    if AppointmentRepository.student_has_active(period.id, student.id, session):
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Вы уже записаны на этот период")
+    if AppointmentRepository.student_has_topic(period.id, student.id, data.topic_id, session):
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "Вы уже записаны на этот приём с такой темой. Выберите другую тему или отмените прежнюю запись",
+        )
 
     appointment = Appointment(
         period_id=period.id,

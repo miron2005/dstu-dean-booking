@@ -39,10 +39,11 @@ class AppointmentRepository:
         return session.scalars(query).all()
 
     @classmethod
-    def student_has_active(cls, period_id: int, student_id: int, session: Session):
+    def student_has_topic(cls, period_id: int, student_id: int, topic_id: int | None, session: Session):
         query = select(Appointment.id).where(
             Appointment.period_id == period_id,
             Appointment.student_id == student_id,
+            Appointment.topic_id.is_(None) if topic_id is None else Appointment.topic_id == topic_id,
             Appointment.status != "cancelled",
         )
         return session.scalar(query) is not None

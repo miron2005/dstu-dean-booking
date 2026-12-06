@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Model
@@ -12,9 +12,10 @@ class Appointment(Model):
         UniqueConstraint("period_id", "queue_number", name="uq_appointment_number"),
         CheckConstraint("queue_number > 0", name="ck_appointment_number"),
         Index(
-            "uq_appointment_active_student",
+            "uq_appointment_student_topic",
             "period_id",
             "student_id",
+            text("coalesce(topic_id, 0)"),
             unique=True,
             postgresql_where="status <> 'cancelled'",
         ),
