@@ -71,6 +71,16 @@ def get_dean_period(session, dean, period_id):
     return period
 
 
+def check_reception_time(period):
+    if period.status != "open":
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Приём отменён")
+    now = datetime.now(timezone.utc)
+    if now < period.starts_at:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Приём ещё не начался, вызывать студентов пока нельзя")
+    if now >= period.ends_at:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Приём уже закончился")
+
+
 def get_queue(session, dean, period_id):
     get_dean_period(session, dean, period_id)
     return AppointmentRepository.get_queue(period_id, session)
@@ -89,7 +99,7 @@ def call_appointment(session, appointment):
 
 
 def call_next(session, dean, period_id):
-    get_dean_period(session, dean, period_id)
+    check_reception_time(get_dean_period(session, dean, period_id))
     appointment = AppointmentRepository.get_first_active(period_id, session)
     if appointment is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Очередь пуста")
@@ -100,7 +110,7 @@ def call_student(session, dean, appointment_id):
     appointment = AppointmentRepository.get_one(appointment_id, session, for_update=True)
     if appointment is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Запись не найдена")
-    get_dean_period(session, dean, appointment.period_id)
+    check_reception_time(get_dean_period(session, dean, appointment.period_id))
     if appointment.status != "active":
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Вызвать можно только студента, который ожидает приёма")
     return call_appointment(session, appointment)
