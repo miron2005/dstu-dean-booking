@@ -57,10 +57,6 @@
       {{ errorMessage }}
     </div>
 
-    <div class="message success-message" *ngIf="successMessage">
-      {{ successMessage }}
-    </div>
-
     <section class="stats">
       <article class="stat-card">
         <div>
@@ -95,226 +91,21 @@
       </article>
     </section>
 
-    <section class="section" id="periods">
-      <div class="section-heading">
-        <div>
-          <h2>Приёмные периоды</h2>
-          <p>
-            {{ isUpcoming ? 'Актуальные и будущие периоды' : 'Прошедшие периоды приёма' }}.
-            Выберите период, чтобы посмотреть очередь студентов
-          </p>
-        </div>
+    <app-dean-periods
+      [periods]="periods"
+      [selectedPeriod]="selectedPeriod"
+      [scope]="scope"
+      [loading]="loading"
+      (selectPeriod)="selectPeriod($event)"
+      (scopeChange)="setScope($event)" />
 
-        <div class="scope-switch">
-          <button
-            type="button"
-            class="scope-button"
-            [class.active]="isUpcoming"
-            (click)="setScope('upcoming')"
-          >
-            Актуальные
-          </button>
-
-          <button
-            type="button"
-            class="scope-button"
-            [class.active]="!isUpcoming"
-            (click)="setScope('past')"
-          >
-            Прошедшие приёмы
-          </button>
-        </div>
-      </div>
-
-      <div class="loading" *ngIf="loading">
-        Загрузка приёмных периодов...
-      </div>
-
-      <div class="empty-state" *ngIf="!loading && periods.length === 0">
-        <h3>
-          {{ isUpcoming ? 'Приёмных периодов пока нет' : 'Прошедших периодов нет' }}
-        </h3>
-        <p *ngIf="isUpcoming">
-          Когда секретарь создаст период приёма, он появится здесь.
-        </p>
-      </div>
-
-      <div class="period-grid" *ngIf="periods.length > 0">
-        <button
-          class="period-card"
-          *ngFor="let period of periods"
-          [class.selected]="selectedPeriod?.id === period.id"
-          (click)="selectPeriod(period)"
-        >
-          <div class="period-card-top">
-            <span class="period-label">ПРИЁМНЫЙ ПЕРИОД</span>
-            <span class="period-status" [ngClass]="getPeriodPhaseClass(period)">{{ getPeriodStatusLabel(period) }}</span>
-          </div>
-
-          <strong class="period-date">
-            {{ period.starts_at | date:'dd.MM.yyyy' }}
-          </strong>
-
-          <div class="period-time">
-            {{ period.starts_at | date:'HH:mm' }}
-            — {{ period.ends_at | date:'HH:mm' }}
-          </div>
-
-          <div class="period-time">
-            Аудитория: {{ period.room || 'не указана' }}
-          </div>
-
-          <div class="period-breakdown">
-            <span class="chip chip-free">
-              Свободно для записи: <strong>{{ period.free_places }}</strong>
-            </span>
-            <span class="chip chip-booked">
-              Занято: <strong>{{ period.booked_places }}</strong>
-            </span>
-            <span class="chip chip-past">
-              Прошло или недоступно: <strong>{{ period.past_places }}</strong>
-            </span>
-          </div>
-
-          <div class="period-total">
-            Всего окон: {{ period.capacity }} по {{ period.slot_minutes }} мин
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <section class="section" id="queue">
-      <div class="section-heading">
-        <div>
-          <h2>Очередь студентов</h2>
-          <p *ngIf="selectedPeriod">
-            Период от {{ selectedPeriod.starts_at | date:'dd.MM.yyyy HH:mm' }}
-          </p>
-          <p *ngIf="!selectedPeriod">
-            Сначала выберите приёмный период
-          </p>
-        </div>
-
-        <div class="queue-actions">
-          <button
-            class="danger-outline-button"
-            *ngIf="canCancelReception"
-            (click)="cancelReception()"
-            [disabled]="actionLoading"
-          >
-            Отменить весь приём
-          </button>
-
-          <button
-            class="primary-button"
-            (click)="callNext()"
-            [disabled]="!selectedPeriod || actionLoading || activeCount === 0"
-          >
-            {{ actionLoading ? 'Подождите...' : 'Вызвать следующего' }}
-          </button>
-        </div>
-      </div>
-
-      <div class="loading" *ngIf="queueLoading">
-        Загрузка очереди...
-      </div>
-
-      <div
-        class="empty-state"
-        *ngIf="!queueLoading && selectedPeriod && queue.length === 0"
-      >
-        <h3>Очередь пока пуста</h3>
-        <p>На этот приёмный период ещё никто не записался.</p>
-      </div>
-
-      <div class="queue-list" *ngIf="!queueLoading && queue.length > 0">
-        <div class="queue-item" *ngFor="let appointment of queue">
-          <div class="queue-number">
-            {{ appointment.slot_start ? (appointment.slot_start | date:'HH:mm') : appointment.queue_number }}
-          </div>
-
-          <div class="queue-info">
-            <strong>{{ appointment.student_name }}</strong>
-            <p>{{ appointment.question }}</p>
-            <small>
-              Запись №{{ appointment.id }}
-              · {{ appointment.created_at | date:'dd.MM.yyyy HH:mm' }}
-            </small>
-          </div>
-
-          <span class="status" [ngClass]="appointment.status">
-            {{ getStatusLabel(appointment.status) }}
-          </span>
-
-          <button
-            class="outline-button"
-            *ngIf="appointment.status === 'active'"
-            [disabled]="actionLoading"
-            (click)="callStudent(appointment)"
-          >
-            Вызвать
-          </button>
-
-          <button
-            class="outline-button"
-            *ngIf="appointment.status === 'called'"
-            (click)="chooseAppointment(appointment)"
-          >
-            Завершить приём
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section class="section result-section" *ngIf="selectedAppointment">
-      <div class="section-heading">
-        <div>
-          <h2>Результат приёма</h2>
-          <p>
-            Студент: {{ selectedAppointment.student_name }}
-            · Время приёма
-            {{ selectedAppointment.slot_start | date:'dd.MM HH:mm' }}
-          </p>
-        </div>
-      </div>
-
-      <div class="result-card">
-        <label for="resultComment">Комментарий к приёму</label>
-
-        <textarea
-          id="resultComment"
-          [(ngModel)]="resultComment"
-          placeholder="Введите комментарий по итогам приёма..."
-          rows="4"
-        ></textarea>
-
-        <div class="result-actions">
-          <button
-            class="success-button"
-            (click)="saveResult('accepted')"
-            [disabled]="actionLoading || !canFinishAppointment"
-          >
-            Студент принят
-          </button>
-
-          <button
-            class="danger-button"
-            (click)="saveResult('no_show')"
-            [disabled]="actionLoading || !canFinishAppointment"
-          >
-            Не явился
-          </button>
-
-          <button
-            class="cancel-button"
-            (click)="selectedAppointment = null"
-            [disabled]="actionLoading"
-          >
-            Отмена
-          </button>
-        </div>
-      </div>
-    </section>
+    <app-dean-queue
+      [period]="selectedPeriod"
+      [queue]="queue"
+      [loading]="queueLoading"
+      [canCancel]="canCancelReception"
+      (queueChanged)="reloadQueue()"
+      (periodCancelled)="onPeriodCancelled()" />
 
     <footer class="footer">
       <span>Система записи на приём в деканат</span>

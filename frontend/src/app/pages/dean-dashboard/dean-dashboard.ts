@@ -1,7 +1,5 @@
-
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 
 import {
   ApiService,
@@ -10,51 +8,37 @@ import {
   ReceptionPeriod,
   QueueItem,
 } from '../../core/api';
-import {
-  PERIOD_PHASE_LABELS,
-  getPeriodPhase,
-} from '../../core/period-phase';
+import { errorText } from '../../core/http-error';
 import { RoleAvatar } from '../../shared/role-avatar';
+import { DeanPeriods } from './dean-periods/dean-periods';
+import { DeanQueue } from './dean-queue/dean-queue';
 
 @Component({
   selector: 'app-dean-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, RoleAvatar],
+  imports: [CommonModule, RoleAvatar, DeanPeriods, DeanQueue],
   templateUrl: './dean-dashboard.html',
-  styleUrl: './dean-dashboard.css',
+  styleUrls: [
+    './dean-dashboard.css',
+    './dean-sections.css',
+    './dean-cards.css',
+    './dean-responsive.css',
+  ],
 })
 export class DeanDashboard implements OnInit {
   private api = inject(ApiService);
   private cdr = inject(ChangeDetectorRef);
 
   user: User | null = null;
-  userLoading = true;
 
   periods: ReceptionPeriod[] = [];
   scope: PeriodScope = 'upcoming';
   queue: QueueItem[] = [];
-
   selectedPeriod: ReceptionPeriod | null = null;
-  selectedAppointment: QueueItem | null = null;
-
-  resultComment = '';
 
   loading = false;
   queueLoading = false;
-  actionLoading = false;
-
   errorMessage = '';
-  successMessage = '';
-
-  get deanName(): string {
-    return this.user?.full_name?.trim() || '';
-  }
-
-  get deanInitial(): string {
-    return this.deanName
-      ? this.deanName.charAt(0).toUpperCase()
-      : 'Д';
-  }
 
   ngOnInit(): void {
     if (!this.api.getToken()) {
@@ -62,18 +46,14 @@ export class DeanDashboard implements OnInit {
       return;
     }
 
-    this.loadDashboard();
+    this.loadProfile();
+    this.loadPeriods();
   }
 
-  loadDashboard(): void {
-    this.loading = true;
-    this.userLoading = true;
-    this.errorMessage = '';
-
+  private loadProfile(): void {
     this.api.getMe().subscribe({
-      next: (user) => {
+      next: user => {
         this.user = user;
-        this.userLoading = false;
         this.cdr.detectChanges();
 
         if (user.role !== 'dean') {
@@ -81,15 +61,10 @@ export class DeanDashboard implements OnInit {
           window.location.href = '/login';
         }
       },
-      error: (error) => {
+      error: error => {
         this.user = null;
-        this.userLoading = false;
 
-        console.error('Ошибка загрузки профиля декана:', error);
-
-        if (error.status === 401) {
-          this.api.logout();
-          window.location.href = '/login';
+        if (this.handleUnauthorized(error)) {
           return;
         }
 
@@ -98,12 +73,22 @@ export class DeanDashboard implements OnInit {
         this.cdr.detectChanges();
       },
     });
-
-    this.loadPeriods();
   }
 
-  get isUpcoming(): boolean {
-    return this.scope === 'upcoming';
+  get canCancelReception(): boolean {
+    return (
+      this.scope === 'upcoming' &&
+      this.selectedPeriod !== null &&
+      this.selectedPeriod.status === 'open'
+    );
+  }
+
+  get activeCount(): number {
+    return this.queue.filter(item => item.status === 'active').length;
+  }
+
+  get calledCount(): number {
+    return this.queue.filter(item => item.status === 'called').length;
   }
 
   setScope(scope: PeriodScope): void {
@@ -113,7 +98,6 @@ export class DeanDashboard implements OnInit {
 
     this.scope = scope;
     this.selectedPeriod = null;
-    this.selectedAppointment = null;
     this.queue = [];
     this.loadPeriods();
   }
@@ -124,7 +108,7 @@ export class DeanDashboard implements OnInit {
     this.cdr.detectChanges();
 
     this.api.getPeriods(this.scope).subscribe({
-      next: (periods) => {
+      next: periods => {
         this.periods = periods;
         this.loading = false;
 
@@ -134,14 +118,10 @@ export class DeanDashboard implements OnInit {
 
         this.cdr.detectChanges();
       },
-      error: (error) => {
+      error: error => {
         this.loading = false;
 
-        console.error('Ошибка загрузки приёмных периодов:', error);
-
-        if (error.status === 401) {
-          this.api.logout();
-          window.location.href = '/login';
+        if (this.handleUnauthorized(error)) {
           return;
         }
 
@@ -154,259 +134,53 @@ export class DeanDashboard implements OnInit {
 
   selectPeriod(period: ReceptionPeriod): void {
     this.selectedPeriod = period;
-    this.selectedAppointment = null;
-    this.resultComment = '';
-
     this.loadQueue(period.id);
   }
 
-  loadQueue(periodId: number): void {
+  reloadQueue(): void {
+    if (this.selectedPeriod) {
+      this.loadQueue(this.selectedPeriod.id);
+    }
+  }
+
+  onPeriodCancelled(): void {
+    this.selectedPeriod = null;
+    this.queue = [];
+    this.loadPeriods();
+  }
+
+  private loadQueue(periodId: number): void {
     this.queueLoading = true;
     this.errorMessage = '';
 
     this.api.getQueue(periodId).subscribe({
-      next: (queue) => {
+      next: queue => {
         this.queue = queue;
         this.queueLoading = false;
         this.cdr.detectChanges();
       },
-      error: (error) => {
+      error: error => {
         this.queue = [];
         this.queueLoading = false;
 
-        console.error('Ошибка загрузки очереди:', error);
-
-        if (error.status === 401) {
-          this.api.logout();
-          window.location.href = '/login';
+        if (this.handleUnauthorized(error)) {
           return;
         }
 
-        this.errorMessage =
-          error.error?.detail || 'Не удалось загрузить очередь.';
+        this.errorMessage = errorText(error, 'Не удалось загрузить очередь.');
         this.cdr.detectChanges();
       },
     });
   }
 
-  callNext(): void {
-    if (!this.selectedPeriod || this.actionLoading) {
-      return;
+  private handleUnauthorized(error: any): boolean {
+    if (error?.status !== 401) {
+      return false;
     }
 
-    const periodId = this.selectedPeriod.id;
-
-    this.actionLoading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    this.api.callNext(periodId).subscribe({
-      next: (appointment) => {
-        this.actionLoading = false;
-        this.successMessage =
-          `Вызван студент: ${appointment.student_name}`;
-
-        this.loadQueue(periodId);
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        this.actionLoading = false;
-
-        console.error('Ошибка вызова студента:', error);
-
-        this.errorMessage =
-          error.error?.detail ||
-          'Не удалось вызвать следующего студента.';
-        this.cdr.detectChanges();
-      },
-    });
-  }
-
-  get canCancelReception(): boolean {
-    return (
-      this.isUpcoming &&
-      this.selectedPeriod !== null &&
-      this.selectedPeriod.status === 'open'
-    );
-  }
-
-  cancelReception(): void {
-    const period = this.selectedPeriod;
-
-    if (!period || this.actionLoading) {
-      return;
-    }
-
-    const waiting = this.queue.filter(
-      (item) => item.status === 'active' || item.status === 'called',
-    ).length;
-
-    const confirmed = window.confirm(
-      'Отменить весь приём? Записи всех студентов будут отменены, ' +
-      `студентам (${waiting}) сразу придёт уведомление. Действие необратимо.`,
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    this.actionLoading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    this.api.cancelPeriod(period.id).subscribe({
-      next: () => {
-        this.actionLoading = false;
-        this.successMessage =
-          `Приём отменён. Записей отменено: ${waiting}, студенты уведомлены.`;
-        this.selectedPeriod = null;
-        this.selectedAppointment = null;
-        this.queue = [];
-        this.loadPeriods();
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        this.actionLoading = false;
-
-        this.errorMessage =
-          typeof error.error?.detail === 'string'
-            ? error.error.detail
-            : 'Не удалось отменить приём.';
-
-        this.cdr.detectChanges();
-      },
-    });
-  }
-
-  callStudent(appointment: QueueItem): void {
-    if (!this.selectedPeriod || this.actionLoading) {
-      return;
-    }
-
-    const periodId = this.selectedPeriod.id;
-
-    this.actionLoading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    this.api.callAppointment(appointment.id).subscribe({
-      next: (called) => {
-        this.actionLoading = false;
-        this.successMessage = `Вызван студент: ${called.student_name}`;
-        this.loadQueue(periodId);
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        this.actionLoading = false;
-
-        this.errorMessage =
-          typeof error.error?.detail === 'string'
-            ? error.error.detail
-            : 'Не удалось вызвать студента.';
-
-        this.cdr.detectChanges();
-        this.loadQueue(periodId);
-      },
-    });
-  }
-
-  chooseAppointment(appointment: QueueItem): void {
-    this.selectedAppointment = appointment;
-    this.resultComment = appointment.result_comment ?? '';
-    this.errorMessage = '';
-    this.successMessage = '';
-  }
-
-  saveResult(status: 'accepted' | 'no_show'): void {
-    if (!this.selectedAppointment || this.actionLoading) {
-      return;
-    }
-
-    const appointmentId = this.selectedAppointment.id;
-
-    this.actionLoading = true;
-    this.errorMessage = '';
-    this.successMessage = '';
-
-    this.api.setAppointmentResult(
-      appointmentId,
-      {
-        status,
-        result_comment: this.resultComment.trim() || null,
-      },
-    ).subscribe({
-      next: () => {
-        this.actionLoading = false;
-
-        this.successMessage =
-          status === 'accepted'
-            ? 'Приём успешно завершён.'
-            : 'Отсутствие студента зафиксировано.';
-
-        this.selectedAppointment = null;
-        this.resultComment = '';
-
-        if (this.selectedPeriod) {
-          this.loadQueue(this.selectedPeriod.id);
-        }
-
-        this.cdr.detectChanges();
-      },
-      error: (error) => {
-        this.actionLoading = false;
-
-        console.error('Ошибка сохранения результата:', error);
-
-        this.errorMessage =
-          error.error?.detail ||
-          'Не удалось сохранить результат.';
-        this.cdr.detectChanges();
-      },
-    });
-  }
-
-  get activeCount(): number {
-    return this.queue.filter(
-      (item) => item.status === 'active',
-    ).length;
-  }
-
-  get calledCount(): number {
-    return this.queue.filter(
-      (item) => item.status === 'called',
-    ).length;
-  }
-
-  get canFinishAppointment(): boolean {
-    return this.selectedAppointment?.status === 'called';
-  }
-
-  getPeriodStatusLabel(period: ReceptionPeriod): string {
-    return PERIOD_PHASE_LABELS[getPeriodPhase(period)];
-  }
-
-  getPeriodPhaseClass(period: ReceptionPeriod): string {
-    return `is-${getPeriodPhase(period)}`;
-  }
-
-  getStatusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      active: 'Ожидает',
-      called: 'Вызван',
-      accepted: 'Принят',
-      no_show: 'Не явился',
-      cancelled: 'Отменён',
-    };
-
-    return labels[status] ?? status;
-  }
-
-  trackByPeriodId(index: number, period: ReceptionPeriod): number {
-    return period.id;
-  }
-
-  trackByQueueId(index: number, appointment: QueueItem): number {
-    return appointment.id;
+    this.api.logout();
+    window.location.href = '/login';
+    return true;
   }
 
   scrollTo(event: Event, id: string): void {

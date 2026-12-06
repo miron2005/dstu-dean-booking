@@ -1,0 +1,169 @@
+@media (max-width: 1200px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .period-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .sidebar {
+    width: 210px;
+    min-width: 210px;
+  }
+
+  .main-content {
+    padding: 22px;
+  }
+
+  .period-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .queue-item {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard {
+    display: block;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+  }
+
+  .sidebar-bottom {
+    margin-top: 10px;
+  }
+
+  .main-content {
+    padding: 18px 14px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .welcome {
+    padding: 25px 20px;
+  }
+
+  .welcome h2 {
+    font-size: 21px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    min-height: 105px;
+    padding: 13px;
+  }
+
+  .stat-card strong {
+    font-size: 21px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .queue-list {
+    padding: 5px 13px;
+  }
+
+  .queue-item {
+    align-items: flex-start;
+  }
+
+  .footer {
+    flex-direction: column;
+  }
+}
+
+.scope-switch {
+  display: flex;
+  gap: 8px;
+}
+
+.scope-button {
+  padding: 9px 14px;
+  border: 1px solid #d7dbe2;
+  border-radius: 10px;
+  background: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.scope-button.active {
+  border-color: #b9954f;
+  background: #b9954f;
+  color: #ffffff;
+}
+
+.period-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.period-total {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.logo-image {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.queue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.danger-outline-button {
+  padding: 12px 18px;
+  border: 1px solid #c53030;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #9b2c2c;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.danger-outline-button:hover:not(:disabled) {
+  background: #9b2c2c;
+  color: #ffffff;
+}
+
+.danger-outline-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.period-status.is-upcoming::before {
+  background: #b9954f;
+}
+
+.period-status.is-finished::before {
+  background: #9ca3af;
+}

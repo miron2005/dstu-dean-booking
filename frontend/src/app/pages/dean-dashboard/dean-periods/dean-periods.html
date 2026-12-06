@@ -1,0 +1,87 @@
+<section class="section" id="periods">
+  <div class="section-heading">
+    <div>
+      <h2>Приёмные периоды</h2>
+      <p>
+        {{ isUpcoming ? 'Актуальные и будущие периоды' : 'Прошедшие периоды приёма' }}.
+        Выберите период, чтобы посмотреть очередь студентов
+      </p>
+    </div>
+
+    <div class="scope-switch">
+      <button
+        type="button"
+        class="scope-button"
+        [class.active]="isUpcoming"
+        (click)="scopeChange.emit('upcoming')"
+      >
+        Актуальные
+      </button>
+
+      <button
+        type="button"
+        class="scope-button"
+        [class.active]="!isUpcoming"
+        (click)="scopeChange.emit('past')"
+      >
+        Прошедшие приёмы
+      </button>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    Загрузка приёмных периодов...
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && periods.length === 0">
+    <h3>
+      {{ isUpcoming ? 'Приёмных периодов пока нет' : 'Прошедших периодов нет' }}
+    </h3>
+    <p *ngIf="isUpcoming">
+      Когда секретарь создаст период приёма, он появится здесь.
+    </p>
+  </div>
+
+  <div class="period-grid" *ngIf="periods.length > 0">
+    <button
+      class="period-card"
+      *ngFor="let period of periods; trackBy: trackByPeriodId"
+      [class.selected]="selectedPeriod?.id === period.id"
+      (click)="selectPeriod.emit(period)"
+    >
+      <div class="period-card-top">
+        <span class="period-label">ПРИЁМНЫЙ ПЕРИОД</span>
+        <span class="period-status" [ngClass]="getPeriodPhaseClass(period)">{{ getPeriodStatusLabel(period) }}</span>
+      </div>
+
+      <strong class="period-date">
+        {{ period.starts_at | date:'dd.MM.yyyy' }}
+      </strong>
+
+      <div class="period-time">
+        {{ period.starts_at | date:'HH:mm' }}
+        — {{ period.ends_at | date:'HH:mm' }}
+      </div>
+
+      <div class="period-time">
+        Аудитория: {{ period.room || 'не указана' }}
+      </div>
+
+      <div class="period-breakdown">
+        <span class="chip chip-free">
+          Свободно для записи: <strong>{{ period.free_places }}</strong>
+        </span>
+        <span class="chip chip-booked">
+          Занято: <strong>{{ period.booked_places }}</strong>
+        </span>
+        <span class="chip chip-past">
+          Прошло или недоступно: <strong>{{ period.past_places }}</strong>
+        </span>
+      </div>
+
+      <div class="period-total">
+        Всего окон: {{ period.capacity }} по {{ period.slot_minutes }} мин
+      </div>
+    </button>
+  </div>
+</section>

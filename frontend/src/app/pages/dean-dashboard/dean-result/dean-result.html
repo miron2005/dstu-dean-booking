@@ -1,0 +1,53 @@
+<section class="section result-section">
+  <div class="section-heading">
+    <div>
+      <h2>Результат приёма</h2>
+      <p>
+        Студент: {{ appointment.student_name }}
+        · Время приёма
+        {{ appointment.slot_start | date:'dd.MM HH:mm' }}
+      </p>
+    </div>
+  </div>
+
+  <div class="message error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div class="result-card">
+    <label for="resultComment">Комментарий к приёму</label>
+
+    <textarea
+      id="resultComment"
+      [(ngModel)]="resultComment"
+      placeholder="Введите комментарий по итогам приёма..."
+      rows="4"
+    ></textarea>
+
+    <div class="result-actions">
+      <button
+        class="success-button"
+        (click)="saveResult('accepted')"
+        [disabled]="actionLoading || !canFinishAppointment"
+      >
+        Студент принят
+      </button>
+
+      <button
+        class="danger-button"
+        (click)="saveResult('no_show')"
+        [disabled]="actionLoading || !canFinishAppointment"
+      >
+        Не явился
+      </button>
+
+      <button
+        class="cancel-button"
+        (click)="closed.emit()"
+        [disabled]="actionLoading"
+      >
+        Отмена
+      </button>
+    </div>
+  </div>
+</section>
