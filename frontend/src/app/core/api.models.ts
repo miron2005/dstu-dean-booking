@@ -84,6 +84,7 @@ export interface ReceptionPeriod {
 export type PeriodScope = 'upcoming' | 'past' | 'all';
 
 export interface PeriodCreate {
+  dean_id?: number | null;
   starts_at: string;
   ends_at: string;
   slot_minutes: number;
@@ -91,6 +92,7 @@ export interface PeriodCreate {
 }
 
 export interface PeriodUpdate {
+  dean_id?: number;
   starts_at?: string;
   ends_at?: string;
   slot_minutes?: number;
